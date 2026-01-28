@@ -26,7 +26,7 @@ private fun decodeInt(reader: BencodeReader): BencodeValue.BLong {
 
 private fun decodeString(reader: BencodeReader): BencodeValue.BString {
     val size = reader.readUntil(':').toInt()
-    return BencodeValue.BString(reader.read(size))
+    return BencodeValue.BString(ByteString(reader.read(size).encodeToByteArray()))
 }
 
 private fun decodeList(reader: BencodeReader): BencodeValue.BList {
@@ -41,6 +41,21 @@ private fun decodeList(reader: BencodeReader): BencodeValue.BList {
 
 private fun decodeDict(reader: BencodeReader): BencodeValue.BDict {
     reader.expectChar('d')
-    val dict = mutableMapOf<String, BencodeValue>()
-    TODO()
+    val items = mutableListOf<Pair<ByteString, BencodeValue>>()
+    var lastKey: ByteString? = null
+
+    while (reader.peek() != 'e') {
+        val key = decodeString(reader).value
+
+        if (lastKey != null && key <= lastKey) {
+            error("Dictionary keys not in lexicographical order")
+        }
+        lastKey = key
+
+        val value = decodeValue(reader)
+        items.add(key to value)
+    }
+
+    reader.expectChar('e')
+    return BencodeValue.BDict(items)
 }
