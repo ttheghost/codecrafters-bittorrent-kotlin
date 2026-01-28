@@ -1,6 +1,8 @@
 import com.google.gson.Gson;
 import bencode.decodeBencode
 import bencode.toRaw
+import bencode.BencodeValue
+import java.io.File
 
 // import com.dampcake.bencode.Bencode; - available if you need it!
 
@@ -16,6 +18,28 @@ fun main(args: Array<String>) {
             val bencodedValue = args[1]
             val decoded = decodeBencode(bencodedValue)
             println(gson.toJson(decoded.toRaw()))
+            return
+        }
+        "info" -> {
+            val torrantFilePath = args[1]
+            val fileContent = File(torrantFilePath).readBytes()
+            val decoded = decodeBencode(fileContent)
+            if (decoded is BencodeValue.BDict) {
+                val announce = decoded.values.find { it.first.toString() == "announce" }?.second
+                requireNotNull(announce)
+                if (announce is BencodeValue.BString) {
+                    println("Tracker URL: ${announce.value}")
+                }
+                val info = decoded.values.find { it.first.toString() == "info" }?.second
+                requireNotNull(info)
+                if (info is BencodeValue.BDict) {
+                    val length = info.values.find { it.first.toString() == "length" }?.second
+                    requireNotNull(length)
+                    if (length is BencodeValue.BLong) {
+                        println("Length: ${length.value}")
+                    }
+                }
+            }
             return
         }
         else -> println("Unknown command $command")

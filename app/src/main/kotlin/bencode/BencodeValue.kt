@@ -1,5 +1,8 @@
 package bencode
 
+import bencode.BencodeValue.BString
+import kotlin.text.decodeToString
+
 @JvmInline
 value class ByteString(val bytes: ByteArray) : Comparable<ByteString> {
     override fun compareTo(other: ByteString): Int = bytes.compareLex(other.bytes)
