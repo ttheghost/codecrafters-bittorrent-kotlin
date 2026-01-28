@@ -1,5 +1,6 @@
 import com.google.gson.Gson;
-import java.util.Objects
+import bencode.decodeBencode
+import bencode.toRaw
 
 // import com.dampcake.bencode.Bencode; - available if you need it!
 
@@ -14,7 +15,7 @@ fun main(args: Array<String>) {
         "decode" -> {
             val bencodedValue = args[1]
             val decoded = decodeBencode(bencodedValue)
-            println(gson.toJson(decoded))
+            println(gson.toJson(decoded.toRaw()))
             return
         }
         else -> println("Unknown command $command")
@@ -25,18 +26,24 @@ fun main(args: Array<String>) {
  * Decode bencode
  * @throws IllegalArgumentException
  */
-fun decodeBencode(bencodedString: String): Object {
-    if (bencodedString.isEmpty()) return "" as Object
-    return when {
-        Character.isDigit(bencodedString[0]) -> {
-            val colonIndex = bencodedString.indexOfFirst { it == ':' }
-            require(colonIndex != -1) { "Invalid bencoded string" }
-            val length = bencodedString.substring(0, colonIndex).toInt()
-            bencodedString.substring(colonIndex + 1, colonIndex + 1 + length) as Object
-        }
-        bencodedString.startsWith('i') && bencodedString.endsWith('e') -> {
-            bencodedString.substring(1, bencodedString.length - 1).toLong() as Object
-        }
-        else -> TODO("Only strings and Ints are supported at the moment")
-    }
-}
+//fun decodeBencode(bencodedString: String): Object {
+//    if (bencodedString.isEmpty()) return "" as Object
+//    return when {
+//        Character.isDigit(bencodedString[0]) -> {
+//            val colonIndex = bencodedString.indexOfFirst { it == ':' }
+//            require(colonIndex != -1) { "Invalid bencoded string" }
+//            val length = bencodedString.substring(0, colonIndex).toInt()
+//            bencodedString.substring(colonIndex + 1, colonIndex + 1 + length) as Object
+//        }
+//        bencodedString.startsWith('i') -> {
+//            val endIndex = bencodedString.indexOfFirst { it == 'e' }
+//            bencodedString.substring(1, endIndex).toLong() as Object
+//        }
+//        bencodedString.startsWith('l') && bencodedString.endsWith('e') -> {
+//            val endIndex = bencodedString.indexOfFirst { it == 'e' }
+//            var _list = listOf<Object>()
+//            "" as Object
+//        }
+//        else -> TODO("Only strings and Ints are supported at the moment")
+//    }
+//}
